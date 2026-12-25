@@ -1,0 +1,14 @@
+:root{--ink:#17211d;--mute:#56625c;--green:#1f5a46;--bg:#f6f7f5;--line:#dfe5e1}
+*{box-sizing:border-box;margin:0}
+body{font:17px/1.6 "Avenir Next",Roboto,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main,header,footer{max-width:720px;margin:0 auto;padding:0 22px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:26px;padding-bottom:26px;gap:16px}
+header a{color:var(--ink);text-decoration:none;font-weight:600}header a.p{color:var(--green)}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.12;letter-spacing:-1px;margin:34px 0 16px;text-wrap:balance}
+h2{font-size:22px;margin:42px 0 10px;letter-spacing:-.2px}
+p,li{color:#2b3732}p+p,ul{margin-top:12px}ul{padding-left:22px}li+li{margin-top:7px}
+.lead{font-size:20px;color:var(--mute)}
+a{color:var(--green)}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-top:26px}
+footer{margin-top:60px;padding-top:22px;padding-bottom:50px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+ul+p{margin-top:12px}
