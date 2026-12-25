@@ -1,1 +1,1 @@
-window.WARDROBE = {"version": "1.9.0", "client": "530771138731-4nh707usbrh2gevmbgmfom73u5lkqp05.apps.googleusercontent.com", "test": "", "auth": "https://accounts.google.com/o/oauth2/v2/auth", "api": "https://www.googleapis.com", "revoke": "https://oauth2.googleapis.com/revoke"};
+window.WARDROBE = {"version": "1.9.1", "client": "530771138731-4nh707usbrh2gevmbgmfom73u5lkqp05.apps.googleusercontent.com", "test": "", "auth": "https://accounts.google.com/o/oauth2/v2/auth", "api": "https://www.googleapis.com", "revoke": "https://oauth2.googleapis.com/revoke"};

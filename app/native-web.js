@@ -235,14 +235,20 @@ const add = src => new Promise((ok, no) => { const s = document.createElement('s
   db = await open(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   state = await get('state') || ''; rev = await get('rev') || 0; G = await get('google') || {}; AI = await get('ai') || {}; kit = await fetch('wardrobe.py').then(r => r.text()).catch(() => '');
   await comeBack();
+  const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const steps = `<div class="steps"><div>${sv('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>')}<p><b>1. Tap Share</b><small>In Safari’s toolbar. It may be behind the ••• button.</small></p></div><div>${sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>')}<p><b>2. Choose Add to Home Screen</b><small>Scroll down if you don’t see it.</small></p></div><div>${sv('<path d="M12 8c0-1.500 2-1.500 2-3.200a2 2 0 10-4 0M12 8l9 7.500c1 .9.500 2.500-1 2.500H4c-1.500 0-2-1.600-1-2.500z"/>')}<p><b>3. Open My Wardrobe</b><small>From the new icon on your Home Screen.</small></p></div></div>`;
   // On iPhone the home screen app has its own storage, so ask people to install it before they add anything
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (ios && !installed && !state && !N.back && !localStorage.getItem('inBrowser')) await new Promise(go => {
-    const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     document.getElementById('main').innerHTML = `<div style="max-width:440px;margin:4vh auto 0"><img src="icon-180.png" alt="" style="width:76px;border-radius:18px"><h1 style="margin-top:18px">Add My Wardrobe to your Home Screen</h1><p class="m" style="font-size:16px;margin-top:8px">It then opens like an app and works offline. Do this before adding clothes, because the Home Screen app keeps its own separate copy.</p>
-      <div class="steps"><div>${sv('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>')}<p><b>1. Tap Share</b><small>In Safari’s toolbar. It may be behind the ••• button.</small></p></div><div>${sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>')}<p><b>2. Choose Add to Home Screen</b><small>Scroll down if you don’t see it.</small></p></div><div>${sv('<path d="M12 8c0-1.500 2-1.500 2-3.200a2 2 0 10-4 0M12 8l9 7.500c1 .9.500 2.500-1 2.500H4c-1.500 0-2-1.600-1-2.500z"/>')}<p><b>3. Open My Wardrobe</b><small>From the new icon on your Home Screen.</small></p></div></div><button class="btn o" id="stay">Use it in the browser instead</button></div>`;
+      ${steps}<button class="btn o" id="stay">Use it in the browser instead</button></div>`;
     document.getElementById('stay').onclick = () => { localStorage.setItem('inBrowser', '1'); document.getElementById('main').innerHTML = ''; go(); };
   });
+  // Installing: Chrome offers a real install button. iPhone doesn't allow one, so there the button shows the steps.
+  let offer = null; const added = () => localStorage.setItem('added', '1');
+  N.install = { need: () => !installed && !localStorage.getItem('added') && (ios || !!offer), steps, added, ask: async () => { if (!offer) return false; const o = offer; o.prompt(); if ((await o.userChoice).outcome === 'accepted') { added(); offer = null; } return true; } };
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (ios) return; offer = e; localStorage.removeItem('added'); if (window.AppRedraw) AppRedraw(); });
+  window.addEventListener('appinstalled', () => { added(); offer = null; if (window.AppRedraw) AppRedraw(); });
   await add('app.js');
 })().catch(e => { document.getElementById('main').innerHTML = '<h1>This browser can’t run the app</h1><p style="margin-top:10px">Private browsing can cause this. Open the page in a normal Safari tab, on iOS 16.4 or later.</p>'; console.error(e); });
 })();

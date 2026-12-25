@@ -6,3 +6,5 @@ input,select,textarea{font-size:16px}#main{-webkit-overflow-scrolling:touch;over
 .ic.stale{border-color:#d99a55;color:var(--amber)}
 .steps{display:grid;gap:14px;margin:22px 0}.steps div{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.steps b{display:block}.steps svg{width:26px;height:26px;flex:none;color:var(--green)}
 @media (min-width:700px){html{background:#dfe5e1}body{max-width:520px;margin:0 auto;background:var(--bg);transform:translateZ(0);box-shadow:0 0 40px #1a231e22}.look .tile{height:200px}.look .s .tile{height:120px}}
+.inst{background:var(--green);color:#fff;border-radius:18px;padding:16px;margin-bottom:16px}.inst b{display:block;font-size:17px}.inst small{color:#dcebe4;margin:3px 0 13px;display:block}.inst .btn{background:#fff;color:var(--green)}
+.sh .steps{margin:16px 0;gap:10px}.sh .steps div{padding:12px}
