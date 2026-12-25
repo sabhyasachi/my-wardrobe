@@ -1,12 +1,15 @@
 {
- "version": "1.8.0",
- "versionCode": 9,
- "file": "MyWardrobe-1.8.0.apk",
- "sha256": "d2abf9cd8cc8af6f60dabb557878b19b9457517dae2c535b3801eed4b8e48553",
- "size": 169200,
+ "version": "1.9.0",
+ "versionCode": 10,
+ "file": "MyWardrobe-1.9.0.apk",
+ "sha256": "949565e9c171e80a78693dab82af5a539d5994b2f4310b7af26611511366b297",
+ "size": 177392,
  "notes": [
-  "Clean small pictures in your wardrobe, with your own photo when you open an item",
-  "Add every detail while adding a photo, and clear a colour or type you tapped by mistake",
-  "Undo for most buttons, including Wore this today"
+  "Clothes you wear at home now show in Wardrobe",
+  "Not worn works with one tap, even if you tap twice",
+  "Requests: ask Claude Code for changes from Account",
+  "AI pictures for your lists, with your own OpenAI or Gemini key",
+  "Syncs only when something changes",
+  "Update app button in Account"
  ]
 }
