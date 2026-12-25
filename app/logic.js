@@ -146,6 +146,21 @@ function pair(a, b) {
   if (x.n || y.n) return d >= 2 ? 9 : 3;                                       // one accent on a neutral
   return -9;                                                                   // two accents compete
 }
+/* Which named colours a picked pixel is closest to. Works in Lab, where equal steps look equal to the eye. */
+function lab(hex) {
+  const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4));
+  const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, x = f((v[0] * .4124 + v[1] * .3576 + v[2] * .1805) / .95047), y = f(v[0] * .2126 + v[1] * .7152 + v[2] * .0722), z = f((v[0] * .0193 + v[1] * .1192 + v[2] * .9505) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+/* More examples of a colour: deeper, brighter or paler than the one shown in the list */
+const SHADES = { Teal: ['#004a62', '#0b5f7c', '#1f8a96'], Red: ['#d3202a', '#a5262f'], Pink: ['#e0508a', '#f0b9cb', '#c2476f'], Yellow: ['#f2d21b'], Rust: ['#e0702c', '#c9502a'], Blue: ['#1f4fa8', '#2e6fd0'], 'Light blue': ['#9ecbe8'], Green: ['#2f9e57', '#1e5a38', '#8fc49a'], Purple: ['#8e44ad', '#4b2f66', '#b79ad0'], Navy: ['#1b2440'], Maroon: ['#5a1622'], Cream: ['#f1e6c8'], Brown: ['#6b4a35'] };
+const isHex = h => /^#[0-9a-f]{6}$/.test(h || '');
+function nearestColours(hex, metal) {
+  if (!isHex(hex)) return []; const p = lab(hex), cp = Math.hypot(p[1], p[2]);
+  // Light and shade change how bright a photo is more than its hue, so brightness counts for less
+  return Object.keys(COLORS).filter(c => c !== 'Multicolour' && (metal || COLORS[c].f !== 'metal')).map(c => [c, Math.min(...[COLORS[c].hex].concat(SHADES[c] || []).map(far))]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
+  function far(h) { const q = lab(h), cq = Math.hypot(q[1], q[2]), dC = cp - cq, dH2 = Math.max(0, (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2 - dC * dC); return ((p[0] - q[0]) * .7) ** 2 + (dC / (1 + .03 * Math.min(cp, cq))) ** 2 + dH2 / (1 + .012 * Math.min(cp, cq)) ** 2; }
+}
 const isAccent = c => COLORS[c] && !COLORS[c].n;
 const leatherTone = c => { const k = COLORS[c]; return !k ? '' : k.f === 'brown' || k.f === 'beige' ? 'brown' : k.f === 'black' || k.f === 'grey' ? 'black' : ''; };
 
@@ -326,7 +341,7 @@ function attention(data, today) {
 }
 
 /* ---------- export and import ---------- */
-const FIELDS = ['name', 'cat', 'color', 'color2', 'fabric', 'pattern', 'styles', 'seasons', 'brand', 'price', 'bought', 'quality', 'condition', 'trend', 'status', 'notes', 'photo', 'thumb'];
+const FIELDS = ['name', 'cat', 'color', 'shade', 'color2', 'fabric', 'pattern', 'styles', 'seasons', 'brand', 'price', 'bought', 'quality', 'condition', 'trend', 'status', 'notes', 'photo', 'thumb'];
 const same = (a, b) => JSON.stringify(a == null || a === '' || (Array.isArray(a) && !a.length) ? null : a) === JSON.stringify(b == null || b === '' || (Array.isArray(b) && !b.length) ? null : b);
 const pending = data => data.items.filter(i => !i.organised && i.status !== 'gone');
 function exportData(data, kind, now) {
@@ -355,7 +370,7 @@ function goBack(d, id, at, now) {
   track(d, id, 'You', before(x, v), now); x.edited = x.edited || {};
   Object.keys(v).forEach(k => { if (same(x[k], v[k])) return; if (v[k] === null) delete x[k]; else x[k] = v[k]; x.edited[k] = now; if (k === 'condition') x.condAt = now; });
 }
-const LABELS = { name: 'name', cat: 'type', color: 'colour', color2: 'second colour', fabric: 'material', pattern: 'pattern', styles: 'wear for', seasons: 'season', brand: 'brand', price: 'price', bought: 'purchase date', quality: 'quality', condition: 'condition', trend: 'style', status: 'place', notes: 'notes', photo: 'photo', thumb: 'small picture' };
+const LABELS = { name: 'name', cat: 'type', color: 'colour', shade: 'exact colour', color2: 'second colour', fabric: 'material', pattern: 'pattern', styles: 'wear for', seasons: 'season', brand: 'brand', price: 'price', bought: 'purchase date', quality: 'quality', condition: 'condition', trend: 'style', status: 'place', notes: 'notes', photo: 'photo', thumb: 'small picture' };
 const shown = v => v == null || v === '' ? 'Empty' : Array.isArray(v) ? v.join(', ') : String(v).replace(/\s+/g, ' ');
 function historyText(d) {
   const L = lookup(d), when = t => { const x = new Date(t); return iso(x) + ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
@@ -400,6 +415,7 @@ function merge(local, f, choices, now) {
     if (!m) { if (add.has(i.id)) { i.status = i.status || 'active'; i.createdAt = i.createdAt || now; i.edited = i.edited || {}; if (i.condition && !i.condAt) i.condAt = now; d.items.push(i); } return; }
     const nx = {}; FIELDS.forEach(k => { if (k in i && conf[i.id + ':' + k] !== 'mine') nx[k] = i[k]; }); track(d, i.id, f.kind === 'organised' ? 'Claude Code' : 'Another phone or file', before(m, nx), now);
     FIELDS.forEach(k => { if (!(k in i) || same(m[k], i[k]) || conf[i.id + ':' + k] === 'mine') return; m[k] = i[k]; if (k === 'condition') m.condAt = i.condAt || S || now; });
+    if (f.kind === 'organised' && 'color' in i && m.shade && conf[i.id + ':color'] !== 'mine') m.shadeOk = m.shade;   // the picked colour's name has been checked
     if (i.organised) { m.organised = !(((m.edited || {}).photo || 0) > S); m.organisedAt = now; }
   });
   const union = k => (inc[k] || []).forEach(x => { if (!d[k].some(y => y.id === x.id)) d[k].push(x); });
@@ -556,6 +572,8 @@ ${FENCE}bash
 python3 wardrobe-link/wardrobe.py answer REQUEST_ID doing
 python3 wardrobe-link/wardrobe.py answer REQUEST_ID done "Short reply saying what changed"
 ${FENCE}
+\`status\` also lists colours I picked from a photo. The app only guesses their names. Look at the photo, then send the right \`color\` for that item in CHANGES.json, even if the guess was correct. Use \`pull new-items --all\` to get items that are already organised.
+
 Mark a request \`doing\` when you start and \`done\` only after the change is sent. Use \`no\` with the reason if it can't be done from here, for example a change to the app itself when this computer doesn't have its source code. I see the status and your reply in the app. Requests can only be about my wardrobe or this app. Ask me first before deleting, spending or publishing anything.
 
 ` : ''}## 3. Look at every photo and write CHANGES.json
@@ -618,6 +636,6 @@ ${file('rules.json', 'json', JSON.stringify(rules(data)))}
 ${client ? file('google_client.json', 'json', JSON.stringify(client)) : ''}`;
 }
 
-const api = { REQUEST, requestsText, picturePrompt, PREFS, cleanPrefs, track, before, versions, versionAt, goBack, historyText, LABELS, shown, autoMerge, undoAuto, cleanAdvice, rules, guide, aboutText, AI_SYSTEM, aiSchema, aiText, aiFields, STYLES, TARGET, CONDITIONS, SEASONS, FABRICS, PATTERNS, STATUS, CATS, GROUPS, COLORS, FIELDS, iso, gap, addDays, weekday, uid, seasonOf, catOf, slotOf, lookup, blank, wearsOf, lastWorn, expected, life, pair, isAccent, clash, usable, keyOf, stylesOf, suggest, judge, planWeek, similar, check, owned, mix, colours, attention, pending, exportData, photosIn, validate, preview, merge, normalise };
+const api = { nearestColours, isHex, REQUEST, requestsText, picturePrompt, PREFS, cleanPrefs, track, before, versions, versionAt, goBack, historyText, LABELS, shown, autoMerge, undoAuto, cleanAdvice, rules, guide, aboutText, AI_SYSTEM, aiSchema, aiText, aiFields, STYLES, TARGET, CONDITIONS, SEASONS, FABRICS, PATTERNS, STATUS, CATS, GROUPS, COLORS, FIELDS, iso, gap, addDays, weekday, uid, seasonOf, catOf, slotOf, lookup, blank, wearsOf, lastWorn, expected, life, pair, isAccent, clash, usable, keyOf, stylesOf, suggest, judge, planWeek, similar, check, owned, mix, colours, attention, pending, exportData, photosIn, validate, preview, merge, normalise };
 if (typeof module !== 'undefined') module.exports = api; else root.W = api;
 })(this);

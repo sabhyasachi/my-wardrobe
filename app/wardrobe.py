@@ -132,6 +132,9 @@ def show(f):
 def status():
     d = Drive(); _, f = d.state(); new = [i for i in f["data"]["items"] if not i.get("organised") and i.get("status") != "gone"]
     print(f"{d.email}: {len(f['data']['items'])} items, {len(new)} to organise, synced {time.strftime('%d %b %H:%M', time.localtime(f['exportedAt'] / 1000))}, app {f.get('appVersion', '1.5.0 or older')}")
+    look = [i for i in f["data"]["items"] if i.get("shade") and i.get("shadeOk") != i["shade"] and i.get("status") != "gone"]
+    if look: print(f"{len(look)} picked colour{'' if len(look) == 1 else 's'} to check (pull with --all, then send the right color)")
+    for i in look: print(f"  {i['id']} {i.get('name') or i.get('cat', 'item')}: the app says {i.get('color', 'nothing')}, picked {i['shade']}")
     todo = [r for r in f["data"].get("requests", []) if r.get("status") in ("new", "doing")]
     print(f"{len(todo)} open request{'' if len(todo) == 1 else 's'}")
     for r in sorted(todo, key=lambda r: r["at"]): print(f"  {r['id']} [{r['status']}] {time.strftime('%d %b', time.localtime(r['at'] / 1000))}: {r['text']}")

@@ -1,5 +1,5 @@
 /* Offline use. Keeps a copy of the app, and serves photos out of this browser's own storage. */
-const BUILD = 'f21f06fdaf17', SHELL = ["app.css", "app.js", "config.js", "fonts/inter-latin-var.woff2", "garments.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "logic.js", "manifest.webmanifest", "native-web.js", "wardrobe.py", "web.css"];
+const BUILD = 'a40771721569', SHELL = ["app.css", "app.js", "config.js", "fonts/inter-latin-var.woff2", "garments.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "logic.js", "manifest.webmanifest", "native-web.js", "wardrobe.py", "web.css"];
 const cache = 'wardrobe-' + BUILD, scope = new URL(self.registration.scope).pathname;
 self.addEventListener('install', e => e.waitUntil(caches.open(cache).then(c => c.addAll(SHELL.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('wardrobe-') && k !== cache).map(k => caches.delete(k)))).then(() => self.clients.claim())));
