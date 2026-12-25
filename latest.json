@@ -1,13 +1,11 @@
 {
- "version": "1.9.1",
- "versionCode": 11,
- "file": "MyWardrobe-1.9.1.apk",
- "sha256": "9e3a9a96f2fe062253b21418d732e4d5beb76b1275af645b2b2a955fbca7f3fb",
- "size": 177392,
+ "version": "1.9.2",
+ "versionCode": 12,
+ "file": "MyWardrobe-1.9.2.apk",
+ "sha256": "3f05724cec5a96231165bc51ad211e9f5840431e488af8d12572e0cefe049a09",
+ "size": 181488,
  "notes": [
-  "Dresses, skirts, sarees, kurtis, heels and more types, plus Other",
-  "Add your own type while adding clothes",
-  "Account is now on every main screen",
-  "Tap the numbers on Progress to see the items behind them"
+  "Pick a colour straight from the photo with the dropper",
+  "Claude Code confirms the names of picked colours"
  ]
 }
