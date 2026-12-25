@@ -1,12 +1,12 @@
 {
- "version": "1.7.0",
- "versionCode": 8,
- "file": "MyWardrobe-1.7.0.apk",
- "sha256": "5f08935873ecfa2c9c552d80bad9dd910b15bf2b24a5c79c175cb294e15c6d14",
+ "version": "1.8.0",
+ "versionCode": 9,
+ "file": "MyWardrobe-1.8.0.apk",
+ "sha256": "d2abf9cd8cc8af6f60dabb557878b19b9457517dae2c535b3801eed4b8e48553",
  "size": 169200,
  "notes": [
-  "Update the app with one tap",
-  "Cleaner photos from Claude Code, and sharper thumbnails",
-  "Style preferences, change history and quicker adding"
+  "Clean small pictures in your wardrobe, with your own photo when you open an item",
+  "Add every detail while adding a photo, and clear a colour or type you tapped by mistake",
+  "Undo for most buttons, including Wore this today"
  ]
 }
