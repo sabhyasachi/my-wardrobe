@@ -1,15 +1,13 @@
 {
- "version": "1.9.0",
- "versionCode": 10,
- "file": "MyWardrobe-1.9.0.apk",
- "sha256": "949565e9c171e80a78693dab82af5a539d5994b2f4310b7af26611511366b297",
+ "version": "1.9.1",
+ "versionCode": 11,
+ "file": "MyWardrobe-1.9.1.apk",
+ "sha256": "9e3a9a96f2fe062253b21418d732e4d5beb76b1275af645b2b2a955fbca7f3fb",
  "size": 177392,
  "notes": [
-  "Clothes you wear at home now show in Wardrobe",
-  "Not worn works with one tap, even if you tap twice",
-  "Requests: ask Claude Code for changes from Account",
-  "AI pictures for your lists, with your own OpenAI or Gemini key",
-  "Syncs only when something changes",
-  "Update app button in Account"
+  "Dresses, skirts, sarees, kurtis, heels and more types, plus Other",
+  "Add your own type while adding clothes",
+  "Account is now on every main screen",
+  "Tap the numbers on Progress to see the items behind them"
  ]
 }
